@@ -68,7 +68,7 @@ functionReturn     ::= RETURN_ARROW ( expression | NORETURN)
 
 functionExpressionParameter  ::= [ ( VAR | CONST ) IDENTIFIER COLON ] expression 
 functionExpressionParameters ::= functionExpressionParameter { COMMA functionExpressionParameter } [ COMMA ]
-functionExpression ::= FN LEFT_PAREN [ functionExpressionParameters ] RIGHT_PAREN [ functionCaptureGroup ] functionReturn blockExpression
+functionExpression ::= ( FN | AT_OPERATOR ) LEFT_PAREN [ functionExpressionParameters ] RIGHT_PAREN [ functionCaptureGroup ] functionReturn blockExpression
 
 blockExpression ::= [ UNSAFE ] LEFT_BRACE { statement } [ expression ] RIGHT_BRACE
 
@@ -112,17 +112,17 @@ baseExpression ::= blockExpression
                  | tupleInitExpression
                  | rawTypeExpression
 
-addressExpression ::= postFixExpression DOT ( PTR_VAR | PTR_CONST )
+addressExpression ::= postFixExpression DOT [ DOLLAR ] ( PTR_VAR | PTR_CONST )
 
-dereferenceExpression ::= postFixExpression DOT STAR
+dereferenceExpression ::= postFixExpression DOT [ DOLLAR ] STAR
 
 functionCallParamList     ::= LEFT_PAREN [ expression { COMMA expression } ] [ COMMA ]  RIGHT_PAREN
-functionCallExprNonInline ::= postFixExpression functionCallParamList
-functionCallExprInline    ::= postFixExpression AT_INLINE functionCallParamList
+functionCallExprNonInline ::= postFixExpression [ DOLLAR ] functionCallParamList
+functionCallExprInline    ::= postFixExpression [ DOLLAR ] AT_INLINE functionCallParamList
 
 fieldAccessExpression ::= postFixExpression DOT IDENTIFIER
 
-indexExpression ::= postFixExpression LEFT_BRACKET expression { COMMA expression } [ COMMA ]  RIGHT_BRACKET
+indexExpression ::= postFixExpression [ DOLLAR ] LEFT_BRACKET expression { COMMA expression } [ COMMA ]  RIGHT_BRACKET
 
 referenceExpression ::= postFixExpression DOT ( REF_VAR | REF_CONST )
 
@@ -130,7 +130,7 @@ scopeResolutionExpression ::= postFixExpression COLON_COLON IDENTIFIER
 
 genericResolutionExpression ::= postFixExpression COLON_COLON LESS expression { COMMA expression } [ COMMA ] GREATER
 
-postFixRangeExpression ::= postFixExpression RANGE_NO 
+postFixRangeExpression ::= postFixExpression [ DOLLAR ] RANGE_NO 
 
 postFixExpression ::= addressExpression
                     | baseExpression
@@ -146,19 +146,19 @@ alignExpression ::= AT_ALIGN_OF LEFT_PAREN unaryExpression [ COMMA ] RIGHT_PAREN
 
 castExpression ::= AT_CAST LEFT_PAREN expression COMMA expression [ COMMA ] RIGHT_PAREN
 
-complementExpression ::= TILDE unaryExpression
+complementExpression ::= [ DOLLAR ] TILDE unaryExpression
 
 importExpression ::= AT_IMPORT LEFT_PAREN expression [ COMMA ] RIGHT_PAREN
 
-negationExpression ::= MINUS unaryExpression
+negationExpression ::= [ DOLLAR ] MINUS unaryExpression
 
-notExpression ::= BANG unaryExpression
+notExpression ::= [ DOLLAR ] BANG unaryExpression
 
 sizeOfExpression ::= AT_SIZE_OF LEFT_PAREN unaryExpression [ COMMA ] RIGHT_PAREN
 
 tryExpression ::= TRY unaryExpression
 
-preFixRangeExpression ::= ( RANGE_LESS | RANGE_EQ ) unaryExpression 
+preFixRangeExpression ::= [ DOLLAR ] ( RANGE_LESS | RANGE_EQ ) unaryExpression 
 
 unaryExpression ::= postFixExpression
                   | alignExpression
@@ -172,61 +172,61 @@ unaryExpression ::= postFixExpression
                   | preFixRangeExpression
 
 rangeExpression ::= unaryExpression 
-                  | rangeExpression ( RANGE_LESS | RANGE_EQ ) unaryExpression 
+                  | rangeExpression [ DOLLAR ] ( RANGE_LESS | RANGE_EQ ) unaryExpression 
 
 multiplicativeExpression ::= rangeExpression
-                           | multiplicativeExpression STAR rangeExpression
-                           | multiplicativeExpression SLASH rangeExpression
-                           | multiplicativeExpression PERCENT rangeExpression
+                           | multiplicativeExpression [ DOLLAR ] STAR rangeExpression
+                           | multiplicativeExpression [ DOLLAR ] SLASH rangeExpression
+                           | multiplicativeExpression [ DOLLAR ] PERCENT rangeExpression
 
 additiveExpression ::= multiplicativeExpression
-                     | additiveExpression PLUS multiplicativeExpression 
-                     | additiveExpression MINUS multiplicativeExpression
+                     | additiveExpression [ DOLLAR ] PLUS multiplicativeExpression 
+                     | additiveExpression [ DOLLAR ] MINUS multiplicativeExpression
 
 shiftExpression ::= additiveExpression
-                  | shiftExpression LEFT_SHIFT additiveExpression
-                  | shiftExpression RIGHT_SHIFT additiveExpression
+                  | shiftExpression [ DOLLAR ] LEFT_SHIFT additiveExpression
+                  | shiftExpression [ DOLLAR ] RIGHT_SHIFT additiveExpression
 
 relationalExpression ::= shiftExpression
-                       | relationalExpression LESS shiftExpression
-                       | relationalExpression LESS_EQ shiftExpression
-                       | relationalExpression GREATER shiftExpression
-                       | relationalExpression GREATER_EQ shiftExpression
+                       | relationalExpression [ DOLLAR ] LESS shiftExpression
+                       | relationalExpression [ DOLLAR ] LESS_EQ shiftExpression
+                       | relationalExpression [ DOLLAR ] GREATER shiftExpression
+                       | relationalExpression [ DOLLAR ] GREATER_EQ shiftExpression
 
 equalityExpression ::= relationalExpression
-                     | equalityExpression EQ_EQ relationalExpression
-                     | equalityExpression BANG_EQ relationalExpression
+                     | equalityExpression [ DOLLAR ] EQ_EQ relationalExpression
+                     | equalityExpression [ DOLLAR ] BANG_EQ relationalExpression
 
 bitwiseAndExpression ::= equalityExpression
-                       | bitwiseAndExpression AMPERSAND equalityExpression
+                       | bitwiseAndExpression [ DOLLAR ] AMPERSAND equalityExpression
 
 bitwiseXORExpression ::= bitwiseAndExpression
-                       | bitwiseXORExpression CARET bitwiseAndExpression
+                       | bitwiseXORExpression [ DOLLAR ] CARET bitwiseAndExpression
 
 bitwiseOrExpression ::= bitwiseXORExpression
-                      | bitwiseOrExpression PIPE bitwiseXORExpression
+                      | bitwiseOrExpression [ DOLLAR ] PIPE bitwiseXORExpression
 
 logicalAndExpression ::= bitwiseOrExpression
-                       | logicalAndExpression AND bitwiseOrExpression
+                       | logicalAndExpression [ DOLLAR ] AND bitwiseOrExpression
 
 logicalOrExpression ::= logicalAndExpression
-                      | logicalOrExpression OR logicalAndExpression
+                      | logicalOrExpression [ DOLLAR ] OR logicalAndExpression
 
 errorUnionExpression ::= logicalOrExpression
-                       | errorUnionExpression BANG logicalOrExpression
+                       | errorUnionExpression [ DOLLAR ] BANG logicalOrExpression
 
-assignmentOperator ::= PLUS_EQ
-                       MINUS_EQ
-                       STAR_EQ
-                       SLASH_EQ
-                       PERCENT_EQ
-                       CARET_EQ
-                       TILDE_EQ
-                       PIPE_EQ
-                       AMPERSAND_EQ
-                       LEFT_SHIFT_EQ
-                       RIGHT_SHIFT_EQ
-                       EQ
+assignmentOperator ::= [ DOLLAR ] PLUS_EQ
+                       [ DOLLAR ] MINUS_EQ
+                       [ DOLLAR ] STAR_EQ
+                       [ DOLLAR ] SLASH_EQ
+                       [ DOLLAR ] PERCENT_EQ
+                       [ DOLLAR ] CARET_EQ
+                       [ DOLLAR ] TILDE_EQ
+                       [ DOLLAR ] PIPE_EQ
+                       [ DOLLAR ] AMPERSAND_EQ
+                       [ DOLLAR ] LEFT_SHIFT_EQ
+                       [ DOLLAR ] RIGHT_SHIFT_EQ
+                       [ DOLLAR ] EQ
 
 assignmentExpression ::= errorUnionExpression assignmentOperator expression # All assignments return void.         
 
